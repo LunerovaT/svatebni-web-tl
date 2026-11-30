@@ -7,7 +7,7 @@ import { DATES, VENUE } from "../public/venue.js";
 import cluster from "../assets/cluster.webp";
 import SleepChecks from "./SleepChecks.jsx";
 
-const newGuest = () => ({ name: "", sleep: "ano", sleepRank: [], travel: "same", travelFrom: "", dietYes: false, diet: "" });
+const newGuest = () => ({ name: "", sleep: "ano", sleepRank: [], travel: "same", travelFrom: "", dietYes: false, diet: "", wantsGame: "ano" });
 
 // Potvrzení účasti (sjednocené se založením herního účtu). Stav formuláře je uvnitř; rodič řeší jen přesměrování a "už potvrzeno".
 export default function RsvpPage({ go, authUid, needRsvp, setNeedRsvp, rsvpConfirmed, rsvpAgain, setRsvpAgain, myRsvp, onSent }) {
@@ -77,6 +77,7 @@ export default function RsvpPage({ go, authUid, needRsvp, setNeedRsvp, rsvpConfi
             travel: g.travel,
             travelFrom: g.travel === "odvoz" ? g.travelFrom.trim().slice(0, 120) : "",
             diet: g.dietYes ? g.diet.trim().slice(0, 300) : "",
+            wantsGame: g.wantsGame === "ne" ? "ne" : "ano",
           })),
         } : {}),
         ...(comment.trim() ? { comment: comment.trim().slice(0, 1000) } : {}),
@@ -201,6 +202,13 @@ export default function RsvpPage({ go, authUid, needRsvp, setNeedRsvp, rsvpConfi
                               <option value="ano">Ano, má</option>
                             </select>
                             {g.dietYes && <input type="text" maxLength={300} value={g.diet} onChange={(e) => setGuest(i, { diet: e.target.value })} placeholder="Jaká?" />}
+                          </div>
+                          <div className="pb-gf">
+                            <label>Detektivní hra</label>
+                            <select value={g.wantsGame || "ano"} onChange={(e) => setGuest(i, { wantsGame: e.target.value })}>
+                              <option value="ano">Hraje (s vámi v týmu)</option>
+                              <option value="ne">Nehraje</option>
+                            </select>
                           </div>
                         </div>
                       ))}

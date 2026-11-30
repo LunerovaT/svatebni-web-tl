@@ -21,12 +21,12 @@ const TRAVEL_LABELS = { auto: "Autem", odvoz: "Potřebuje odvoz", jinak: "Jinak"
 // Všichni lidé z jedné odpovědi (hlavní osoba + další osoby); „stejně jako já“ se dosadí z hlavní osoby.
 export const peopleOf = (r) => {
   if (r.attending !== "ano") return [];
-  const main = { name: r.name, main: true, arrival: r.arrival, arrivalOther: r.arrivalOther, sleep: r.sleep, sleepRank: r.sleepRank || [], travel: r.travel, travelFrom: r.travelFrom, diet: r.diet };
+  const main = { name: r.name, main: true, wantsGame: r.wantsGame, arrival: r.arrival, arrivalOther: r.arrivalOther, sleep: r.sleep, sleepRank: r.sleepRank || [], travel: r.travel, travelFrom: r.travelFrom, diet: r.diet };
   const rest = (r.guests || []).map((g) => ({
     name: g.name, main: false,
     arrival: !g.arrival || g.arrival === "same" ? r.arrival : g.arrival,
     arrivalOther: !g.arrival || g.arrival === "same" ? r.arrivalOther : g.arrivalOther,
-    sleep: g.sleep, sleepRank: g.sleepRank || [], diet: g.diet,
+    sleep: g.sleep, sleepRank: g.sleepRank || [], diet: g.diet, wantsGame: g.wantsGame || "ne",
     travel: !g.travel || g.travel === "same" ? r.travel : g.travel,
     travelFrom: !g.travel || g.travel === "same" ? r.travelFrom : g.travelFrom,
   }));
@@ -41,7 +41,9 @@ const travelOf = (p) => (TRAVEL_LABELS[p.travel] || p.travel || "") + (p.travel 
 const sleepText = (r) => (r.attending !== "ano" ? "" : sleepOf(peopleOf(r)[0]));
 const travelText = (r) => (r.attending !== "ano" ? "" : travelOf(peopleOf(r)[0]));
 // jedna osoba na řádek: „Teta Marie – příjezd V pátek; přespání: celý pokoj; doprava: Autem“
-export const personLine = (p) => `${p.name} – přespání: ${sleepOf(p)}; doprava: ${travelOf(p)}${p.diet ? `; dieta: ${p.diet}` : ""}`;
+export const personLine = (p) => `${p.name} – přespání: ${sleepOf(p)}; doprava: ${travelOf(p)}${p.diet ? `; dieta: ${p.diet}` : ""}; hra: ${p.wantsGame === "ano" ? "hraje" : "nehraje"}`;
+// další osoby, které hrají (nemají vlastní účet, hrají v týmu s tím, kdo je přihlásil)
+export const playingGuests = (r) => (r.attending === "ano" ? (r.guests || []).filter((g) => g.wantsGame === "ano").map((g) => g.name) : []);
 const dietText = (r) => (r.attending !== "ano" ? "" : peopleOf(r).filter((p) => p.diet).map((p) => (p.main ? p.diet : `${p.name}: ${p.diet}`)).join(" | "));
 const guestsText = (r) => peopleOf(r).slice(1).map(personLine).join(" | ");
 
@@ -53,7 +55,7 @@ export const COLUMNS = [
   { key: "travel", label: "Doprava", get: travelText },
   { key: "diet", label: "Dietní omezení", get: dietText },
   { key: "guests", label: "Další osoby", get: guestsText },
-  { key: "wantsGame", label: "Hra", get: (r) => (r.wantsGame === "ano" ? "Hraje" : "Nehraje") },
+  { key: "wantsGame", label: "Hra", get: (r) => (r.wantsGame === "ano" ? "Hraje" : "Nehraje") + (playingGuests(r).length ? ` (+${playingGuests(r).length})` : "") },
   { key: "comment", label: "Vzkaz", get: (r) => r.comment || "" },
 ];
 

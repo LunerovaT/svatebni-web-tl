@@ -8,11 +8,16 @@ import { STATIONS } from "./stations/stations.js";
 import StationQr from "./admin/StationQr.jsx";
 import RsvpOverview from "./admin/RsvpOverview.jsx";
 import { reportError } from "./reportError.js";
+import { playingGuests } from "./rsvpFields.js";
 
 
 function AdminInner() {
   const [players, setPlayers] = useState([]);
   const [teams, setTeams] = useState([]);
+  const [rsvps, setRsvps] = useState([]);
+  // přidané osoby z odpovědi hráče, které hrají s ním (nemají vlastní účet)
+  const guestsOf = (p) => [...new Set(rsvps.filter((r) => (r.contact || "").toLowerCase() === (p.contact || "").toLowerCase()).flatMap(playingGuests))];
+  const withGuests = (p) => { const g = guestsOf(p); return g.length ? <span style={{ color: "#93713c" }}> + {g.join(", ")}</span> : null; };
   const [selectedIds, setSelectedIds] = useState([]);
   const [newTeamName, setNewTeamName] = useState("");
   const [joinTeamId, setJoinTeamId] = useState("");
@@ -22,10 +27,11 @@ function AdminInner() {
     const unsubPlayers = onSnapshot(collection(db, "players"), (snap) => {
       setPlayers(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     });
+    const unsubRsvps = onSnapshot(collection(db, "rsvps"), (snap) => setRsvps(snap.docs.map((d) => d.data())), () => {});
     const unsubTeams = onSnapshot(collection(db, "teams"), (snap) => {
       setTeams(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     });
-    return () => { unsubPlayers(); unsubTeams(); };
+    return () => { unsubPlayers(); unsubTeams(); unsubRsvps(); };
   }, []);
 
   const unassigned = players.filter((p) => !p.teamId && p.wantsGame !== "ne");
@@ -117,7 +123,7 @@ function AdminInner() {
               background: selectedIds.includes(p.id) ? "rgba(201,169,98,0.08)" : "transparent",
             }}>
               <input type="checkbox" checked={selectedIds.includes(p.id)} onChange={() => toggleSelected(p.id)} />
-              <span style={{ flex: 1 }}>{p.name}</span>
+              <span style={{ flex: 1 }}>{p.name}{withGuests(p)}</span>
               <span style={{ color: "#6b6153" }}>{p.contact}</span>
             </label>
           ))}
@@ -210,7 +216,7 @@ function AdminInner() {
                   {members.length === 0 && <span style={{ fontSize: 13.5, color: "#6b6153" }}>(bez členů)</span>}
                   {members.map((m) => (
                     <div key={m.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, fontSize: 13.5 }}>
-                      <span>{m.name} <span style={{ color: "#8a8070" }}>· domácí úkol {m.homeClueSolved ? "vyřešen" : "nevyřešen"}</span></span>
+                      <span>{m.name}{withGuests(m)} <span style={{ color: "#8a8070" }}>· domácí úkol {m.homeClueSolved ? "vyřešen" : "nevyřešen"}</span></span>
                       {m.homeClueSolved && (
                         <button onClick={() => resetHomeTask(m)} style={{ border: "none", background: "none", color: "#8f2a22", fontSize: 13, cursor: "pointer", textDecoration: "underline" }}>
                           vrátit domácí úkol

@@ -54,7 +54,7 @@ export default function RsvpEditor({ r, player, onClose }) {
     name: r.name || "", attending: r.attending || "ano", wantsGame: r.wantsGame || "ano",
     sleep: r.sleep || "ano", sleepRank: r.sleepRank || [], travel: r.travel || "auto", travelFrom: r.travelFrom || "",
     diet: r.diet || "", comment: r.comment || "",
-    guests: (r.guests || []).map((g) => ({ name: "", sleep: "ano", sleepRank: [], travel: "same", travelFrom: "", diet: "", ...g })),
+    guests: (r.guests || []).map((g) => ({ name: "", sleep: "ano", sleepRank: [], travel: "same", travelFrom: "", diet: "", wantsGame: "ne", ...g })),
   }));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -74,6 +74,7 @@ export default function RsvpEditor({ r, player, onClose }) {
       guests: yes ? f.guests.slice(0, 8).map((g) => ({
         name: g.name.trim().slice(0, 120), sleep: g.sleep, sleepRank: g.sleep === "ano" ? g.sleepRank : [],
         travel: g.travel, travelFrom: g.travel === "odvoz" ? (g.travelFrom || "").trim().slice(0, 120) : "", diet: (g.diet || "").trim().slice(0, 300),
+        wantsGame: g.wantsGame === "ano" ? "ano" : "ne",
       })) : [],
     };
     try {
@@ -111,13 +112,15 @@ export default function RsvpEditor({ r, player, onClose }) {
                 <Sleep guest value={g.sleep} rank={g.sleepRank} onChange={(p) => setGuest(i, p)} />
                 <Travel guest value={g.travel} from={g.travelFrom} onChange={(p) => setGuest(i, p)} />
                 <div style={field}><span style={lbl}>Dietní omezení</span><input style={inp} maxLength={300} value={g.diet || ""} onChange={(e) => setGuest(i, { diet: e.target.value })} placeholder="žádné" /></div>
+                <div style={field}><span style={lbl}>Hra</span>
+                  <select style={inp} value={g.wantsGame || "ne"} onChange={(e) => setGuest(i, { wantsGame: e.target.value })}><option value="ano">Hraje</option><option value="ne">Nehraje</option></select></div>
               </div>
               <button type="button" className="btn" style={{ fontSize: 12.5, padding: "5px 10px" }}
                 onClick={() => setF((x) => ({ ...x, guests: x.guests.filter((_, j) => j !== i) }))}>Odebrat osobu</button>
             </div>
           ))}
           {f.guests.length < 8 && <button type="button" className="btn" style={{ fontSize: 12.5, padding: "5px 10px" }}
-            onClick={() => setF((x) => ({ ...x, guests: [...x.guests, { name: "", sleep: "ano", sleepRank: [], travel: "same", travelFrom: "", diet: "" }] }))}>+ Přidat osobu</button>}
+            onClick={() => setF((x) => ({ ...x, guests: [...x.guests, { name: "", sleep: "ano", sleepRank: [], travel: "same", travelFrom: "", diet: "", wantsGame: "ano" }] }))}>+ Přidat osobu</button>}
         </>
       )}
       <div style={{ ...field, marginTop: 10 }}><span style={lbl}>Vzkaz</span><textarea rows={2} style={{ ...inp, resize: "vertical" }} maxLength={1000} value={f.comment} onChange={(e) => set({ comment: e.target.value })} /></div>

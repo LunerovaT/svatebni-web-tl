@@ -107,7 +107,7 @@ export default function RsvpOverview() {
   const sleepers = all.filter((p) => p.sleep !== "ne");
   const optCount = (k) => sleepers.filter((p) => (p.sleepRank || []).includes(k)).length;
   const travelCount = (k) => all.filter((p) => p.travel === k).length;
-  const players_ = yes.filter((r) => r.wantsGame === "ano").length;
+  const players_ = all.filter((p) => p.wantsGame === "ano").length; // včetně dalších osob, které hrají
 
   const download = () => {
     const blob = new Blob([toCsv(sorted)], { type: "text/csv;charset=utf-8" });
@@ -126,7 +126,7 @@ export default function RsvpOverview() {
           <Tile big={people} label="osob přijde" sub={`${yes.length} odpovědí ano · ${rows.length - yes.length} ne`} />
           <Tile big={sleepers.length} label="osob chce přespat" sub={SLEEP_OPTIONS.map(([k]) => `${SLEEP_SHORT[k]} ${optCount(k)}`).join(" · ")} />
           <Tile big={travelCount("odvoz")} label="potřebuje odvoz" sub={`auto ${travelCount("auto")} · jinak ${travelCount("jinak")} (počítáno za osoby)`} />
-          <Tile big={players_} label="chce hrát hru" />
+          <Tile big={players_} label="osob chce hrát hru" sub={`z toho bez vlastního účtu (přidané osoby) ${all.filter((p) => !p.main && p.wantsGame === "ano").length}`} />
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 12 }}>
