@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { collection, onSnapshot, doc, updateDoc, deleteDoc } from "firebase/firestore";
 import { db } from "../firebase.js";
+import RsvpEditor from "./RsvpEditor.jsx";
 import { COLUMNS, CONFIRM_ITEMS, persons, peopleOf, personLine, extraAnswers, toMs, toCsv, SLEEP_OPTIONS, SLEEP_SHORT } from "../rsvpFields.js";
 
 const th = { textAlign: "left", fontSize: 11.5, letterSpacing: ".06em", textTransform: "uppercase", color: "#6b6153", padding: "8px 10px", borderBottom: "1px solid rgba(0,0,0,.15)", whiteSpace: "nowrap", fontWeight: 500 };
@@ -17,11 +18,15 @@ function Tile({ big, label, sub }) {
   );
 }
 
-function Detail({ r }) {
+function Detail({ r, player }) {
   const extra = extraAnswers(r);
+  const [editing, setEditing] = useState(false);
   const save = (patch) => updateDoc(doc(db, "rsvps", r.id), patch);
   return (
     <div style={{ background: "rgba(147,113,60,.06)", padding: "14px 16px" }}>
+      {editing ? <RsvpEditor r={r} player={player} onClose={() => setEditing(false)} /> : (
+        <button type="button" className="btn" style={{ fontSize: 13, padding: "6px 12px", marginBottom: 12 }} onClick={() => setEditing(true)}>Upravit odpověď</button>
+      )}
       {r.attending === "ano" && (
         <div style={{ margin: "0 0 12px", fontSize: 13.5 }}>
           <b>Osoby ({persons(r)}):</b>
@@ -171,13 +176,13 @@ export default function RsvpOverview() {
                     <td style={td}>{r.attending === "ano" ? (accounts.has((r.contact || "").toLowerCase()) ? "účet ✓" : "bez účtu") : ""}</td>
                     <td style={{ ...td, whiteSpace: "nowrap" }}>{r.attending === "ano" ? conf : ""}</td>
                   </tr>,
-                  isOpen && <tr key={r.id + "d"}><td colSpan={9} style={{ padding: 0 }}><Detail r={r} /></td></tr>,
+                  isOpen && <tr key={r.id + "d"}><td colSpan={9} style={{ padding: 0 }}><Detail r={r} player={players.find((p) => (p.contact || "").toLowerCase() === (r.contact || "").toLowerCase())} /></td></tr>,
                 ];
               })}
             </tbody>
           </table>
         </div>
-        <p style={{ fontSize: 12.5, color: "#6b6153", marginTop: 10 }}>Klikni na řádek: uvidíš další osoby a můžeš hostovi potvrdit ubytování a jídlo (uvidí to ve svém profilu).</p>
+        <p style={{ fontSize: 12.5, color: "#6b6153", marginTop: 10 }}>Klikni na řádek: uvidíš další osoby, můžeš odpověď upravit (třeba odebrat osobu, která se pak přihlásila sama) a potvrdit hostovi ubytování a jídlo (uvidí to ve svém profilu).</p>
       </div>
     </section>
   );
