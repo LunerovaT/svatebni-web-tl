@@ -73,6 +73,7 @@ function PreWedding({ player, go }) {
               : "Domácí úkol zvládnete kdykoli před svatbou. Další stanoviště a závěrečné vyšetřování odemkneme až na místě."}
           </p>
           <div className="g-actions">
+            <TagButton variant="ghost" onClick={() => go("uvod")}>Přehrát úvod znovu</TagButton>
             <TagButton variant="ghost" onClick={() => go("home")}>Zpět na svatební web</TagButton>
           </div>
         </div>

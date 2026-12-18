@@ -12,6 +12,7 @@ export default function useTeamActions({ myPlayer, myPlayerId, myTeam }) {
     try {
       await updateDoc(doc(db, "players", myPlayerId), {
         homeClueSolved: true,
+        introSeen: true,
         ...(stats ? { homeTask: { ...stats, solvedAt: serverTimestamp() } } : {}),
       });
     } catch (e) { reportError(e, "Uložení postupu"); }

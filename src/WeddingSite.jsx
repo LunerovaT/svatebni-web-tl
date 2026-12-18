@@ -47,17 +47,18 @@ export default function WeddingSite() {
   const { stationIndex, stationQrKey } = useStationRoute(page);
 
   // --- potvrzení účasti (formulář je v RsvpPage; tady jen to, co potřebuje i zbytek webu) ---
+  const [afterLogin, setAfterLogin] = useState(null); // kam se vrátit po přihlášení (host přišel z odkazu na hru)
   const [needRsvp, setNeedRsvp] = useState(false); // sem nás přesměrovala hra, protože host ještě není přihlášený
   const [rsvpAgain, setRsvpAgain] = useState(false); // už potvrzeno, ale host chce odeslat odpověď za někoho dalšího
   const [rsvpEpoch, setRsvpEpoch] = useState(0); // změna = formuláře (účast, přihlášení) se vynulují, např. po odhlášení
   const [rsvpSent, setRsvpSent] = useState(() => { try { return localStorage.getItem("rsvp_sent") === "1"; } catch { return false; } });
   const rsvpConfirmed = rsvpSent || !!myRsvp;
 
-  // úvod hry se hráči ukáže jednou: pamatuje se u hráče v databázi (platí na všech zařízeních) i v prohlížeči;
+  // úvod hry se hráči ukáže jednou (kdo už má vyřešený domácí úkol nebo tým, ho viděl): pamatuje se u hráče v databázi (platí na všech zařízeních) i v prohlížeči;
   // stav držíme i v Reactu, aby po dokončení úvod hned zmizel
   const introKey = myPlayerId ? `intro_seen_${myPlayerId}` : null;
   const [introDoneFor, setIntroDoneFor] = useState(null);
-  const introSeen = (() => { if (!introKey || myPlayer?.introSeen || introDoneFor === introKey) return true; try { return localStorage.getItem(introKey) === "1"; } catch { return true; } })();
+  const introSeen = (() => { if (!introKey || myPlayer?.introSeen || myPlayer?.homeClueSolved || myPlayer?.teamId || introDoneFor === introKey) return true; try { return localStorage.getItem(introKey) === "1"; } catch { return true; } })();
   const gameOpen = weddingGameOpen(myPlayer?.contact);
   const testing = testModeOn(myPlayer?.contact); // testovací režim jen pro organizátory
   const finishIntro = () => {
@@ -88,8 +89,14 @@ export default function WeddingSite() {
   const isGameScreen = GAME_PAGES.includes(page) || stationIndex !== null;
 
   // kdokoli bez účtu, kdo klikne na cokoli ve hře, jde nejdřív na „Potvrdit účast“ (tam se zakládá účet i profil hráče)
+  // po přihlášení na stránce profilu vrátit hosta tam, kam původně mířil (hra, domácí úkol)
   useEffect(() => {
-    if ((isGameScreen || page === "domaci-ukol") && page !== "pribeh" && !authLoading && !myPlayerId) { setNeedRsvp(true); go("rsvp"); }
+    if (myPlayerId && afterLogin && page === "profil") { const to = afterLogin; setAfterLogin(null); setNeedRsvp(false); go(to); }
+  }, [myPlayerId, afterLogin, page]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    // nepřihlášený host z odkazu na hru: nejdřív volba „přihlásit se / potvrdit účast“ (host s profilem z jiného zařízení se jen přihlásí)
+    if ((isGameScreen || page === "domaci-ukol") && page !== "pribeh" && !authLoading && !myPlayerId) { setNeedRsvp(true); setAfterLogin(page); go("profil"); }
   }, [page, authLoading, myPlayerId]); // eslint-disable-line react-hooks/exhaustive-deps
   // části hry, které se otevřou až na svatbě (nebo v testovacím režimu), hosta vrátí na přehled
   const weddingOnly = page === "mapa" || page === "pripad" || page === "vysetrovani" || stationIndex !== null;
@@ -151,7 +158,7 @@ export default function WeddingSite() {
         {(page === "hra" || page === "profil") && !myPlayerId && authLoading && (
           <LoadingNotice />
         )}
-        {page === "profil" && !myPlayerId && !authLoading && <LoginPage key={rsvpEpoch} go={go} />}
+        {page === "profil" && !myPlayerId && !authLoading && <LoginPage key={rsvpEpoch} go={go} fromGame={needRsvp} />}
 
         {page === "hra" && playing && !introSeen && <GameIntro onDone={finishIntro} finishLabel="Do hry" />}
         {page === "hra" && myPlayerId && (introSeen || myPlayer?.wantsGame === "ne") && (

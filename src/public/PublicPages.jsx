@@ -14,8 +14,8 @@ const PinIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
 );
 
-function Fact({ k, v, sub, href, onClick }) {
-  const body = (<><span className="pb-fact-k">{k}</span><span className="pb-fact-v">{v}</span>{sub && <span className="pb-fact-s">{sub}</span>}</>);
+function Fact({ k, v, text, sub, href, onClick }) {
+  const body = (<><span className="pb-fact-k">{k}</span>{v && <span className="pb-fact-v">{v}</span>}{text && <span className="pb-fact-t">{text}</span>}{sub && <span className="pb-fact-s">{sub}</span>}</>);
   return href || onClick
     ? <a className="pb-fact link" href={href || "#"} onClick={onClick}>{body}</a>
     : <div className="pb-fact">{body}</div>;
@@ -100,7 +100,7 @@ export function HomePage({ go, rsvpDone }) {
         <div className="wrap"><div className="pb-facts">
           <Fact k="Kdy" v={DATES.label} sub="Program dne" href="#/program" onClick={(e) => { e.preventDefault(); go("program"); }} />
           <Fact k="Kde" v={VENUE.name} sub={`${VENUE.street}, ${VENUE.region}`} href={VENUE.googleMaps} />
-          <Fact k="Dress code" v="Slavnostní, ale uvolněný" sub="Přijďte po svém" href="#dresscode" onClick={(e) => { e.preventDefault(); document.getElementById("dresscode")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
+          <Fact k="Dress code" text="Rádi vás uvidíme v elegantním oblečení, ale stejně tak v kiltu, kimonu nebo čemkoli, co vás vystihuje." href="#dresscode" onClick={(e) => { e.preventDefault(); document.getElementById("dresscode")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
         </div></div>
       </section>
 

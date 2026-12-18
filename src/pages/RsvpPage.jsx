@@ -111,7 +111,12 @@ export default function RsvpPage({ go, authUid, needRsvp, setNeedRsvp, rsvpConfi
                 <h1 className="display pb-h1s">Potvrdit účast</h1>
                 <p className="lede">Dejte nám vědět, zda dorazíte, kde budete spát a jak se k nám dopravíte, a jestli se přidáte i do hry. Termín: {DATES.long}, {VENUE.name}.</p>
                 {!authUid && needRsvp && <p className="pb-guests-note" style={{ marginTop: 10 }}>Do hry se dostanete po potvrzení účasti. Stačí vyplnit dotazník a u otázky „Chci hrát detektivku“ nechat Ano, profil hráče se vytvoří sám.</p>}
-                {!authUid && <p className="pb-guests-note" style={{ marginTop: 8 }}>Už máte účet? <button type="button" className="pb-linkbtn" onClick={() => go("profil")}>Přihlásit se</button></p>}
+                {!authUid && (
+                  <div className="pb-login-alt" style={{ marginTop: 14 }}>
+                    <p><b>Účast už jste potvrdili?</b> Třeba na jiném zařízení. Nevyplňujte ji znovu, jen se přihlaste.</p>
+                    <button type="button" className="pb-btn solid" onClick={() => go("profil")}>Přihlásit se</button>
+                  </div>
+                )}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 14, width: "100%" }}>
                 {!rsvpDone && (!rsvpConfirmed || rsvpAgain) ? (

@@ -4,7 +4,7 @@ import { auth } from "../firebase.js";
 import { authMsg } from "../authMessages.js";
 
 // Přihlášení hosta do profilu (e-mail + heslo, stejné jako při potvrzení účasti).
-export default function LoginPage({ go }) {
+export default function LoginPage({ go, fromGame = false }) {
   const [contact, setContact] = useState("");
   const [password, setPassword] = useState("");
   const [formError, setFormError] = useState("");
@@ -38,8 +38,9 @@ export default function LoginPage({ go }) {
   return (
     <section className="pb-sec" style={{ paddingTop: 56 }}>
       <div className="wrap pb-login">
-        <h1 className="display pb-h1s">Můj profil</h1>
-        <p className="lede" style={{ marginBottom: 18 }}>Přihlaste se e-mailem a heslem, které jste zadali při potvrzení účasti. Uvidíte tam svou odpověď a od nás potvrzené ubytování a jídlo.</p>
+        <h1 className="display pb-h1s">{fromGame ? "Vstup do hry" : "Můj profil"}</h1>
+        {fromGame && <p className="lede" style={{ marginBottom: 18 }}>Hra se ukládá do vašeho profilu. Máte ho, pokud jste už potvrdili účast (třeba na jiném zařízení). Přihlaste se e-mailem a heslem, které jste tehdy zadali.</p>}
+        {!fromGame && <p className="lede" style={{ marginBottom: 18 }}>Přihlaste se e-mailem a heslem, které jste zadali při potvrzení účasti. Uvidíte tam svou odpověď a od nás potvrzené ubytování a jídlo.</p>}
         <form onSubmit={submitLogin} className="pb-form">
           <div className="field">
             <label>E-mail</label>
@@ -53,8 +54,11 @@ export default function LoginPage({ go }) {
           {formError && <p style={{ color: "#a8342a", fontSize: 13.5, margin: 0 }}>{formError}</p>}
           <button type="submit" className="pb-btn solid" disabled={formBusy}>{formBusy ? "Chvilku…" : "Přihlásit se"}</button>
           <button type="button" className="pb-linkbtn" onClick={resetPassword}>Zapomněla/a jsem heslo</button>
-          <button type="button" className="pb-linkbtn" onClick={() => go("rsvp")}>Ještě jste nepotvrdili účast? Potvrdit účast</button>
         </form>
+        <div className="pb-login-alt">
+          <p><b>Ještě nemáte profil?</b> Vznikne sám, když potvrdíte účast.</p>
+          <button type="button" className="pb-btn" onClick={() => go("rsvp")}>Potvrdit účast</button>
+        </div>
       </div>
     </section>
   );

@@ -411,3 +411,9 @@ nav.links a.pb-nav-game:hover, nav.links a.pb-nav-game.active{ background:var(--
   background:#fff; border:1px solid rgba(34,29,22,.38); border-radius:3px;
 }
 .pb-root .pb-form .field input:focus, .pb-root .pb-form .field select:focus{ border-color:var(--pb-btn); outline:none; box-shadow:0 0 0 3px rgba(184,145,63,.18); }
+.pb-root .pb-fact-t{ font-size:var(--t-text); line-height:1.45; color:var(--pb-ink); }
+
+/* Rozcestí „přihlásit se / potvrdit účast“: výrazné, aby host s profilem z jiného zařízení nevyplňoval účast znovu. */
+.pb-login-alt{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 18px; margin-top:18px; padding:16px 18px; border:1px solid var(--pb-line); border-left:3px solid var(--pb-brass); background:rgba(255,255,255,.6); border-radius:4px; }
+.pb-login-alt p{ margin:0; flex:1 1 240px; }
+.pb-login-alt .pb-btn{ cursor:pointer; }
