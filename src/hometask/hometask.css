@@ -310,7 +310,7 @@
 
 /* Mobil (hlavně Chrome na Androidu): přiblížený obrázek se stínem z filtru a rozostřené pozadí
    za ním spotřebují hodně grafické paměti a stránka může spadnout. Při přiblížení proto bez filtrů a 3D vrstvy. */
-.ht-detail{background:rgba(10,5,2,.93);backdrop-filter:none;-webkit-backdrop-filter:none;touch-action:pan-x pan-y}
+.ht-detail{background:rgba(10,5,2,.96);backdrop-filter:none;-webkit-backdrop-filter:none;touch-action:pan-x pan-y}
 .ht-docface.is-zoomed{filter:none}
 .ht-flip.is-zoomed{transform-style:flat;transition:none}
 .ht-flip.is-zoomed .ht-face{box-shadow:none}

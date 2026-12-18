@@ -17,7 +17,7 @@ export function collectEvidence({ team, members = [], player }) {
     id: "e01", number: "01", source: "Domácí úkol",
     title: "Palubní lístek R.M.S. Queen Mary", image: ticketImg, wide: true,
     found: homeSolvers.length > 0, foundBy: first?.p?.name || null, foundAt: first?.at ?? null,
-    text: `${HT.file.finding} Lístek na jméno Eliška Vránová, kajuta C-07, nesl neviditelným inkoustem zašifrovanou zprávu.`,
+    text: `${HT.file.finding} Lístek na jméno Eliška Vránová, kajuta C-21, nesl neviditelným inkoustem zašifrovanou zprávu.`,
     question: "Kdo z pěti hostů přišel do sídla bez pozvání?",
     summary: HT.file.finding,
   }];

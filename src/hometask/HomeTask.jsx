@@ -386,9 +386,19 @@ function WheelDetail({ st, patch, snd, onSolve, setTools }) {
   const setOffset = (o) => { patch({ offset: o }); setFb(""); setTried(null); };
   useEffect(() => { setTools(null); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Proti zkoušení naslepo: od druhého špatného posunu se kotouč na chvíli zamkne (30 s, pak déle).
+  // Konec zámku se ukládá do postupu, takže ho neobejde ani obnovení stránky.
+  const [now, setNow] = useState(Date.now());
+  const lockLeft = Math.max(0, Math.ceil(((st.lockUntil || 0) - now) / 1000));
+  useEffect(() => {
+    if (!lockLeft) return undefined;
+    const t = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(t);
+  }, [lockLeft > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const decodeAll = (offset) => CIPHER_WORDS.map((w) => [...w].map((c) => decodeLetter(c, offset)).join("")).join(" ");
   const submit = () => {
-    if (solving.current) return;
+    if (solving.current || lockLeft) return;
     const offset = st.offset;
     const text = decodeAll(offset);
     if (offset === CIPHER.key) {
@@ -399,7 +409,11 @@ function WheelDetail({ st, patch, snd, onSolve, setTools }) {
     } else {
       setTried({ offset, text, ok: false });
       setFb("Špatná odpověď.");
-      setShake((n) => n + 1); patch({ attempts: st.attempts + 1 }); snd("wrong");
+      const wrong = st.attempts + 1;
+      const wait = wrong >= 2 ? Math.min(180, 30 * (wrong - 1)) : 0;
+      setShake((n) => n + 1); snd("wrong");
+      patch({ attempts: wrong, ...(wait ? { lockUntil: Date.now() + wait * 1000 } : {}) });
+      if (wait) { setNow(Date.now()); setFb(`Špatná odpověď. Kotouč se na ${wait} s zasekl. Zkuste si zatím projít stopy.`); }
     }
   };
 
@@ -438,7 +452,7 @@ function WheelDetail({ st, patch, snd, onSolve, setTools }) {
             </div>
             <div key={shake} className={`ht-fb${shake ? " shake" : ""}`} role="status">{fb}</div>
             <div className="ht-checkrow">
-              <button className="ht-tagbtn ht-submitposun" disabled={tried?.ok} onClick={submit}>Zadat posun {st.offset}</button>
+              <button className="ht-tagbtn ht-submitposun" disabled={tried?.ok || lockLeft > 0} onClick={submit}>{lockLeft ? `Znovu za ${lockLeft} s` : `Zadat posun ${st.offset}`}</button>
             </div>
           </div>
         )}

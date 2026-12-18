@@ -12,8 +12,8 @@ import bookletInside from "../assets/ht/booklet_inside.webp";
 export const CIPHER = {
   plain: "JEDEN Z PETI NEBYL POZVAN",          // šifruje se bez diakritiky (A–Z)
   display: "JEDEN Z PĚTI NEBYL POZVÁN.",       // takto se zobrazí při odhalení
-  key: 7,                                       // číslo kajuty C-07 (písmeno C je paluba, ne klíč)
-  expectedCipher: "QLKLU G WLAP ULIFS WVGCHU",  // ověřeno výpočtem
+  key: 21,                                      // číslo kajuty C-21 (písmeno C je paluba, ne klíč)
+  expectedCipher: "EZYZI U KZOD IZWTG KJUQVI",  // ověřeno výpočtem
 };
 export const CIPHERTEXT = encrypt(CIPHER.plain, CIPHER.key);
 export const CIPHER_WORDS = CIPHERTEXT.split(" ");
@@ -23,8 +23,8 @@ export const SLOT_COUNT = CIPHER_LETTERS.length; // 21
 // Poznámky ke špatnému posunu kotouče (posun 0–25 → věta). Správný klíč sem nepatří.
 export const SHIFT_FEEDBACK = {
   3: "C je paluba, ne dveře.",
-  10: "Nic nesčítejte.",
-  19: "Z vnějšího kruhu dovnitř, ne naopak.",
+  24: "Nic nesčítejte.",
+  5: "Z vnějšího kruhu dovnitř, ne naopak.",
   12: "Tahle kajuta Eleanor nepatřila.",
   4: "Tahle kajuta Eleanor nepatřila.",
 };
@@ -34,9 +34,9 @@ export const DOCS = [
   {
     id: "qm", correct: true, kind: "ticket",
     title: "Palubní lístek Cunard Line",
-    front: ticketQm, back: ticketQmBack, ratio: 1438 / 542,
+    front: ticketQm, back: ticketQmBack, ratio: 1438 / 543,
     ship: "R.M.S. Queen Mary", passenger: "Miss E. Vranova", from: "Southampton", to: "New York",
-    date: "14 May 1948", cls: "First", cabin: "C-07", no: "30418",
+    date: "14 May 1948", cls: "First", cabin: "C-21", no: "30418",
   },
   {
     id: "qe", correct: false, kind: "ticket",
@@ -86,7 +86,7 @@ export const STORY = {
   hints: [
     "Eleanor nebyla vždycky Eleanor. Podívejte se pořádně na dívku na fotografii a na její kufr.",
     "Fotka prozrazuje dvě věci, které musí sedět i na dokladu: iniciály a jméno lodi. Splňuje je jediný doklad.",
-    "Pravý je lístek na Queen Mary pro E. Vranovou, kajuta C-07. Označte ho, otočte a posviťte lampou. Písmeno je paluba, dveře mají číslo 7: nastavte posun 7.",
+    "Pravý je lístek na Queen Mary pro E. Vranovou, kajuta C-21. Označte ho, otočte a posviťte lampou. Písmeno je paluba, dveře mají číslo 21: nastavte posun 21.",
   ],
   msg: {
     docNothingSide: "Na téhle straně nic. Zkuste i druhou.",
@@ -98,7 +98,7 @@ export const STORY = {
     generic: "Tohle česky není. Zkuste jiný posun.",
   },
   file: {
-    evidence: "Palubní lístek R.M.S. Queen Mary, kajuta C-07",
+    evidence: "Palubní lístek R.M.S. Queen Mary, kajuta C-21",
     finding: "Jeden z pěti podezřelých nebyl pozván.",
     status: "Totožnost neznámá",
     nextTask: "Ověřit seznam hostů a časovou osu událostí.",
