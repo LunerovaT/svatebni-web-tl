@@ -86,6 +86,10 @@ export default function RsvpOverview() {
   }, []);
 
   const accounts = useMemo(() => new Set(players.map((p) => (p.contact || "").toLowerCase())), [players]);
+  const playerOf = (r) => players.find((p) => (p.contact || "").toLowerCase() === (r.contact || "").toLowerCase());
+  // domácí úkol: kdo z hráčů s účtem ho už vyřešil
+  const gamers = players.filter((p) => p.wantsGame === "ano");
+  const homeDone = gamers.filter((p) => p.homeClueSolved);
   const dupes = useMemo(() => {
     const c = {}; rows.forEach((r) => { const k = (r.contact || "").toLowerCase(); c[k] = (c[k] || 0) + 1; });
     return c;
@@ -97,6 +101,8 @@ export default function RsvpOverview() {
     if (filter === "ano" && r.attending !== "ano") return false;
     if (filter === "ne" && r.attending === "ano") return false;
     if (filter === "nepotvrzeno" && !missing(r)) return false;
+    if (filter === "ukol" && !playerOf(r)?.homeClueSolved) return false;
+    if (filter === "bezukolu" && (playerOf(r)?.wantsGame !== "ano" || playerOf(r)?.homeClueSolved)) return false;
     if (q.trim()) { const s = q.trim().toLowerCase(); if (!((r.name || "").toLowerCase().includes(s) || (r.contact || "").toLowerCase().includes(s))) return false; }
     return true;
   });
@@ -126,6 +132,7 @@ export default function RsvpOverview() {
           <Tile big={people} label="osob přijde" sub={`${yes.length} odpovědí ano · ${rows.length - yes.length} ne`} />
           <Tile big={sleepers.length} label="osob chce přespat" sub={SLEEP_OPTIONS.map(([k]) => `${SLEEP_SHORT[k]} ${optCount(k)}`).join(" · ")} />
           <Tile big={travelCount("odvoz")} label="potřebuje odvoz" sub={`auto ${travelCount("auto")} · jinak ${travelCount("jinak")} (počítáno za osoby)`} />
+          <Tile big={`${homeDone.length} z ${gamers.length}`} label="vyřešilo domácí úkol" sub={homeDone.length ? homeDone.map((p) => p.name).join(", ") : "zatím nikdo"} />
           <Tile big={players_} label="osob chce hrát hru" sub={`z toho bez vlastního účtu (přidané osoby) ${all.filter((p) => !p.main && p.wantsGame === "ano").length}`} />
         </div>
 
@@ -138,6 +145,8 @@ export default function RsvpOverview() {
             <option value="ano">Přijdou</option>
             <option value="ne">Nepřijdou</option>
             <option value="nepotvrzeno">Čeká na moje potvrzení</option>
+            <option value="ukol">Vyřešili domácí úkol</option>
+            <option value="bezukolu">Hrají, úkol nevyřešen</option>
           </select>
           <span style={{ fontSize: 13, color: "#6b6153" }}>{shown.length} z {rows.length}</span>
           <button className="btn" onClick={download} disabled={!rows.length} style={{ marginLeft: "auto" }}>Stáhnout CSV (Excel)</button>
@@ -151,11 +160,12 @@ export default function RsvpOverview() {
                 {COLUMNS.filter((c) => c.key !== "guests" && c.key !== "persons" && c.key !== "comment").map((c) => <th key={c.key} style={th}>{c.label.replace(" (pořadí preferencí)", "")}</th>)}
                 <th style={th}>Osob</th>
                 <th style={th}>Profil</th>
+                <th style={th}>Domácí úkol</th>
                 <th style={th}>Potvrzeno</th>
               </tr>
             </thead>
             <tbody>
-              {shown.length === 0 && <tr><td style={td} colSpan={9}>Zatím nic.</td></tr>}
+              {shown.length === 0 && <tr><td style={td} colSpan={10}>Zatím nic.</td></tr>}
               {shown.map((r) => {
                 const isOpen = open === r.id;
                 const col = (k) => COLUMNS.find((c) => c.key === k).get(r);
@@ -174,9 +184,10 @@ export default function RsvpOverview() {
                     <td style={td}>{col("wantsGame")}</td>
                     <td style={td}>{col("persons")}</td>
                     <td style={td}>{r.attending === "ano" ? (accounts.has((r.contact || "").toLowerCase()) ? "účet ✓" : "bez účtu") : ""}</td>
+                    <td style={{ ...td, whiteSpace: "nowrap" }}>{(() => { const pl = playerOf(r); if (!pl || pl.wantsGame !== "ano") return ""; if (!pl.homeClueSolved) return "nevyřešen"; const at = pl.homeTask?.solvedAt?.toMillis?.(); return <span style={{ color: "#2f5a2f" }}>✓ vyřešen{at ? ` ${new Date(at).toLocaleDateString("cs-CZ")}` : ""}</span>; })()}</td>
                     <td style={{ ...td, whiteSpace: "nowrap" }}>{r.attending === "ano" ? conf : ""}</td>
                   </tr>,
-                  isOpen && <tr key={r.id + "d"}><td colSpan={9} style={{ padding: 0 }}><Detail r={r} player={players.find((p) => (p.contact || "").toLowerCase() === (r.contact || "").toLowerCase())} /></td></tr>,
+                  isOpen && <tr key={r.id + "d"}><td colSpan={10} style={{ padding: 0 }}><Detail r={r} player={players.find((p) => (p.contact || "").toLowerCase() === (r.contact || "").toLowerCase())} /></td></tr>,
                 ];
               })}
             </tbody>

@@ -401,3 +401,13 @@ nav.links a.pb-nav-game:hover, nav.links a.pb-nav-game.active{ background:var(--
 #dresscode .pb-dress-fig img, #dresscode .pb-dress-lady img{ border:1px solid var(--pb-line); box-shadow:0 8px 22px rgba(60,40,10,.18); }
 @media (max-width:820px){ #dresscode{ padding:44px 0; } }
 .pb-root main:has(#dresscode) + footer{ margin-top:0 !important; }
+
+/* Políčka pro psaní (e-mail, heslo, jméno…) musí být na první pohled vidět: bílý rámeček uvnitř karty pole. */
+.pb-root .pb-form .field input[type=text],
+.pb-root .pb-form .field input[type=email],
+.pb-root .pb-form .field input[type=password],
+.pb-root .pb-form .field select{
+  display:block; width:100%; box-sizing:border-box; margin-top:6px; padding:10px 12px; min-height:44px;
+  background:#fff; border:1px solid rgba(34,29,22,.38); border-radius:3px;
+}
+.pb-root .pb-form .field input:focus, .pb-root .pb-form .field select:focus{ border-color:var(--pb-btn); outline:none; box-shadow:0 0 0 3px rgba(184,145,63,.18); }
