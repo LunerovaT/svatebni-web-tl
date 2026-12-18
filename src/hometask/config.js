@@ -104,5 +104,5 @@ export const STORY = {
     nextTask: "Ověřit seznam hostů a časovou osu událostí.",
     closing: ["VYŠETŘOVÁNÍ", "POKRAČUJE", "NA SVATBĚ"],
   },
-  revealAfter: "",
+  revealAfter: "E. Vránová z lodního lístku je Eleanor. Narodila se jako Eliška Vránová, a když v roce 1948 opustila Československo, začala za mořem nový život pod novým jménem.",
 };

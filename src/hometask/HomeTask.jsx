@@ -81,6 +81,7 @@ const Icon = {
 function useZoomPan(enabled = true) {
   const [z, setZ] = useState(0);
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [dragging, setDragging] = useState(false); // při tažení bez přechodové animace (jinak telefon přepočítává animaci při každém pohybu prstu)
   const ptrs = useRef(new Map());
   const pinch = useRef(null);
   const zoom = ZOOMS[z];
@@ -90,7 +91,8 @@ function useZoomPan(enabled = true) {
     onWheel: (e) => { if (Math.abs(e.deltaY) < 4) return; setZoom(z + (e.deltaY < 0 ? 1 : -1)); },
     onPointerDown: (e) => {
       ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      e.currentTarget.setPointerCapture?.(e.pointerId);
+      try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* prst už zvednutý */ }
+      setDragging(true);
       if (ptrs.current.size === 2) { const [a, b] = [...ptrs.current.values()]; pinch.current = { d: Math.hypot(a.x - b.x, a.y - b.y), z }; }
     },
     onPointerMove: (e) => {
@@ -107,11 +109,11 @@ function useZoomPan(enabled = true) {
         setPan((p) => clamp({ x: p.x + (e.clientX - prev.x) / r.width / zoom, y: p.y + (e.clientY - prev.y) / r.height / zoom }, z));
       }
     },
-    onPointerUp: (e) => { ptrs.current.delete(e.pointerId); if (ptrs.current.size < 2) pinch.current = null; },
-    onPointerCancel: (e) => { ptrs.current.delete(e.pointerId); pinch.current = null; },
+    onPointerUp: (e) => { ptrs.current.delete(e.pointerId); if (ptrs.current.size < 2) pinch.current = null; if (!ptrs.current.size) setDragging(false); },
+    onPointerCancel: (e) => { ptrs.current.delete(e.pointerId); pinch.current = null; if (!ptrs.current.size) setDragging(false); },
   } : {};
-  const style = { transform: `scale(${zoom}) translate(${pan.x * 100}%, ${pan.y * 100}%)` };
-  return { z, zoom, setZoom, handlers, style, reset: () => { setZ(0); setPan({ x: 0, y: 0 }); } };
+  const style = { transform: `scale(${zoom}) translate(${pan.x * 100}%, ${pan.y * 100}%)`, ...(dragging ? { transition: "none" } : {}) };
+  return { z, zoom, setZoom, handlers, style, reset: () => { setZ(0); setPan({ x: 0, y: 0 }); ptrs.current.clear(); pinch.current = null; setDragging(false); } };
 }
 
 // ---------------- úvod ----------------
@@ -237,7 +239,7 @@ function PhotoDetail({ st, patch, snd, setTools }) {
   return (
     <div className="ht-stagebox">
       <div className="ht-fit" style={{ "--r": PHOTO_RATIO }}>
-        <div className={`ht-flip${back ? " is-back" : ""}`}>
+        <div className={`ht-flip${back ? " is-back" : ""}${zp.z ? " is-zoomed" : ""}`}>
           <div className="ht-face ht-photoface" aria-hidden={back}>
             <div className="ht-zoomwin" {...zp.handlers}>
               <img src={imgPhoto} alt="Sépiová fotografie: mladá žena s kufrem v přístavu, za ní velký parník se třemi komíny." draggable="false" style={zp.style} />
@@ -332,7 +334,7 @@ function DocDetail({ doc, st, patch, snd, say, setTools }) {
   return (
     <div className="ht-stagebox">
       <div className="ht-fit" style={{ "--r": ratio }}>
-        <div className={`ht-docface${lampOn ? " lamp-on" : ""}`} ref={faceRef} style={lampStyle}
+        <div className={`ht-docface${lampOn ? " lamp-on" : ""}${zp.z ? " is-zoomed" : ""}`} ref={faceRef} style={lampStyle}
              onPointerDown={(e) => { if (lampOn) { e.currentTarget.setPointerCapture?.(e.pointerId); moveLamp(e.clientX, e.clientY); } }}
              onPointerMove={(e) => { if (lampOn && (e.buttons || e.pointerType === "mouse")) moveLamp(e.clientX, e.clientY); }}>
           <div className="ht-zoomwin" {...zp.handlers}>
