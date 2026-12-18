@@ -139,10 +139,21 @@ function IntroView({ rm, onStart }) {
 
 // ---------------- stůl ----------------
 function Desk({ st, onOpen, nudge }) {
+  // na mobilu je stůl delší než obrazovka: dokud host neposune, ukážeme, že dole leží další doklady
+  const deskRef = useRef(null);
+  const [moreBelow, setMoreBelow] = useState(false);
+  useEffect(() => {
+    const el = deskRef.current; if (!el) return undefined;
+    const check = () => setMoreBelow(getComputedStyle(el).overflowY === "auto" && el.scrollHeight - el.clientHeight - el.scrollTop > 60);
+    check(); const t = setTimeout(check, 600);
+    el.addEventListener("scroll", check, { passive: true }); window.addEventListener("resize", check);
+    return () => { clearTimeout(t); el.removeEventListener("scroll", check); window.removeEventListener("resize", check); };
+  }, []);
   const docs = st.docOrder.map((id) => DOCS.find((d) => d.id === id));
   const mark = (on, label) => on && <span className="ht-check" aria-label={label}>{Icon.mark}</span>;
   return (
-    <div className="ht-desk">
+    <>
+    <div className="ht-desk" ref={deskRef}>
       <img className="ht-decor ht-decor-lamp" src={imgLamp} alt="" draggable="false" />
       <img className="ht-decor ht-decor-postcard" src={imgPostcard} alt="" draggable="false" />
       <img className="ht-decor ht-decor-tag" src={imgTag} alt="" draggable="false" />
@@ -181,6 +192,8 @@ function Desk({ st, onOpen, nudge }) {
         <span className="ht-plate">KOTOUČ</span>
       </button>
     </div>
+    {moreBelow && <div className="ht-morecue" aria-hidden="true">Na stole je toho víc<span>↓</span></div>}
+    </>
   );
 }
 
@@ -425,7 +438,7 @@ function WheelDetail({ st, patch, snd, onSolve, setTools }) {
             </div>
             <div key={shake} className={`ht-fb${shake ? " shake" : ""}`} role="status">{fb}</div>
             <div className="ht-checkrow">
-              <button className="ht-tagbtn" disabled={tried?.ok} onClick={submit}>Zadat posun {st.offset}</button>
+              <button className="ht-tagbtn ht-submitposun" disabled={tried?.ok} onClick={submit}>Zadat posun {st.offset}</button>
             </div>
           </div>
         )}

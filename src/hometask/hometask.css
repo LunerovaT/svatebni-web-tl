@@ -314,3 +314,17 @@
 .ht-docface.is-zoomed{filter:none}
 .ht-flip.is-zoomed{transform-style:flat;transition:none}
 .ht-flip.is-zoomed .ht-face{box-shadow:none}
+
+/* mobil: upozornění, že pod okrajem stolu leží další doklady */
+.ht-morecue{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:8px 14px;border-radius:20px;background:rgba(20,10,5,.78);color:#f0d487;font:500 13px/1.2 'IBM Plex Sans',sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.5);animation:ht-bob 1.6s ease-in-out infinite}
+.ht-morecue span{font-size:16px;line-height:1}
+@keyframes ht-bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,4px)}}
+@media (prefers-reduced-motion: reduce){ .ht-morecue{animation:none} }
+/* mobil: menší kotouč, aby tlačítko „Zadat posun“ nebylo pod okrajem obrazovky (kotouč se ovládá tažením, takže přes něj nejde posouvat stránku) */
+@media (max-aspect-ratio: 1/1){
+  .ht-wheelstage{height:min(36vh,80vw)}
+  .ht-wheel{filter:drop-shadow(0 12px 14px rgba(0,0,0,.6))}
+}
+/* mobil: tlačítko „Zadat posun“ drží u spodního okraje, i když je přepis delší než obrazovka */
+@media (max-aspect-ratio: 1/1){ .ht-checkrow:has(.ht-submitposun){position:sticky;bottom:6px;z-index:2} .ht-submitposun{box-shadow:0 8px 22px rgba(0,0,0,.55)} }

@@ -89,6 +89,11 @@ export default function WeddingSite() {
   const isGameScreen = GAME_PAGES.includes(page) || stationIndex !== null;
 
   // kdokoli bez účtu, kdo klikne na cokoli ve hře, jde nejdřív na „Potvrdit účast“ (tam se zakládá účet i profil hráče)
+  // host odešel z „Vstupu do hry“ jinam na web: zapomenout, kam se měl vrátit (jinak by „Můj profil“ dál vypadal jako vstup do hry)
+  useEffect(() => {
+    if (!["profil", "rsvp"].includes(page) && !(GAME_PAGES.includes(page) || page === "domaci-ukol" || page.startsWith("stanoviste/"))) { setAfterLogin(null); setNeedRsvp(false); }
+  }, [page]);
+
   // po přihlášení na stránce profilu vrátit hosta tam, kam původně mířil (hra, domácí úkol)
   useEffect(() => {
     if (myPlayerId && afterLogin && page === "profil") { const to = afterLogin; setAfterLogin(null); setNeedRsvp(false); go(to); }
